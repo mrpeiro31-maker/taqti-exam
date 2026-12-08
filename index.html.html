@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمون آنلاین تمرین تقطیع ساده | علوم و فنون ادبی</title>
+
+  <!-- فونت فارسی وزیرمتن با فالبک استاندارد -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#162447',
+              900: '#0f172a',
+              950: '#091020',
+            },
+            tealBrand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* محافظت ضدکپی در حین برگزاری آزمون */
+    .exam-protected {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* ظرف اختصاصی علائم عروضی: راست‌به‌چپ واقعی بدون دخالت BiDi مرورگر */
+    .prosody-container {
+      display: inline-flex;
+      flex-direction: row;
+      direction: rtl;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      vertical-align: middle;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      unicode-bidi: isolate;
+      line-height: 1;
+    }
+
+    /* هجای بلند (خط تیره خوانا و یکدست) */
+    .prosody-long {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .prosody-long::after {
+      content: "";
+      display: block;
+      width: 14px;
+      height: 3px;
+      background-color: #0f172a;
+      border-radius: 9999px;
+    }
+
+    /* هجای کوتاه (حرف U با رنگ فیروزه‌ای متمایز) */
+    .prosody-short {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #0284c7;
+      min-width: 13px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* جداکننده ارکان (اسلش کمرنگ) */
+    .prosody-slash {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0 3px;
+      flex-shrink: 0;
+    }
+
+    /* انیمیشن هشدار ۲ دقیقه پایانی تایمر */
+    @keyframes timerPulse {
+      0%, 100% {
+        background-color: #dc2626;
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+      }
+      50% {
+        background-color: #991b1b;
+        box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
+      }
+    }
+    .timer-danger {
+      animation: timerPulse 1s infinite;
+    }
+
+    /* اسکرول‌بار ظریف */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== هدر سراسری ==================== -->
+  <header class="bg-gradient-to-l from-navy-950 via-navy-900 to-teal-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-black text-lg shrink-0">
+          ع
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">آزمون آنلاین تمرین تقطیع ساده</h1>
+          <p class="text-[11px] sm:text-xs text-cyan-200/90 truncate">علوم و فنون ادبی | دبیر: آقای پیرو</p>
+        </div>
+      </div>
+
+      <!-- دکمه پنل دبیر (صفحه ورود) یا تایمر معکوس (حین آزمون) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-teacher-login" type="button" title="ورود به پنل مدیریت دبیر"
+          class="text-xs sm:text-sm bg-white/10 hover:bg-white/20 border border-white/20 px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>پنل دبیر</span>
+        </button>
+
+        <div id="exam-timer-badge"
+          class="hidden items-center gap-2 bg-teal-700/90 border border-cyan-300/40 px-3.5 py-1.5 rounded-xl font-extrabold text-sm sm:text-base shadow">
+          <svg class="w-4 h-4 text-cyan-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timer-display" dir="ltr" class="tabular-nums">20:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== بدنه اصلی ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- ۱. صفحه ورود دانش‌آموز -->
+    <section id="view-login" class="max-w-xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-bl from-navy-900 via-navy-800 to-teal-900 text-white p-6 sm:p-8 text-center">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/30 text-cyan-200 text-xs font-bold mb-3">
+            ارزشیابی آنلاین عروض و قافیه
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black">آزمون آنلاین تمرین تقطیع ساده</h2>
+          <p class="text-cyan-100/90 text-sm mt-1.5 font-medium">علوم و فنون ادبی | دبیر: آقای پیرو</p>
+        </div>
+
+        <div class="p-6 sm:p-7 space-y-5">
+          <!-- مشخصات آزمون -->
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+              <div class="text-[11px] text-slate-500">تعداد سؤالات</div>
+              <div class="font-extrabold text-navy-900 text-sm sm:text-base mt-0.5">۱۵ سؤال تستی</div>
+            </div>
+            <div class="bg-cyan-50/70 border border-cyan-200 rounded-2xl p-3">
+              <div class="text-[11px] text-cyan-800">مدت زمان</div>
+              <div id="login-duration-text" class="font-extrabold text-teal-800 text-sm sm:text-base mt-0.5">۲۰ دقیقه</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+              <div class="text-[11px] text-slate-500">چینش آزمون</div>
+              <div class="font-extrabold text-navy-900 text-sm sm:text-base mt-0.5">کاملاً تصادفی</div>
+            </div>
+          </div>
+
+          <!-- راهنما و قوانین -->
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
+            <p class="font-bold text-navy-900 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              تذکرات پیش از شروع آزمون:
+            </p>
+            <ul class="list-disc list-inside space-y-1 text-slate-700">
+              <li>ترتیب ۱۵ سؤال و همچنین ترتیب ۴ گزینه هر سؤال به‌صورت تصادفی چیده می‌شود.</li>
+              <li>در طول آزمون از صفحه یا مرورگر خارج نشوید؛ تعداد دفعات خروج در گزارش دبیر ثبت می‌گردد.</li>
+              <li>با پایان زمان آزمون، پاسخ‌های شما به‌صورت خودکار ثبت و برای دبیر ارسال می‌شود.</li>
+              <li>هر دانش‌آموز تنها یک‌بار مجاز به شرکت در آزمون از روی این دستگاه است.</li>
+            </ul>
+          </div>
+
+          <!-- بنر قفل شرکت مجدد -->
+          <div id="already-taken-banner" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-sm text-center space-y-2">
+            <p class="font-bold">شما پیش‌تر این آزمون را در این مرورگر ثبت کرده‌اید.</p>
+            <p class="text-xs text-rose-700">امکان شرکت مجدد غیرفعال است. در صورت نیاز به مشاهده کارنامه قبلی روی دکمه زیر بزنید.</p>
+            <button id="btn-view-previous-result" type="button"
+              class="mt-1 px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition">
+              مشاهده کارنامه ثبت‌شده
+            </button>
+          </div>
+
+          <!-- فرم ورود مشخصات دانش‌آموز -->
+          <form id="student-login-form" class="space-y-4">
+            <div>
+              <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                نام و نام خانوادگی <span class="text-rose-500">*</span>
+              </label>
+              <input id="student-name" type="text" required autocomplete="name" placeholder="مثال: علی محمدی"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 outline-none transition text-sm" />
+            </div>
+
+            <div>
+              <label for="student-code" class="block text-sm font-bold text-slate-700 mb-1.5">
+                کلاس / شماره دانش‌آموزی <span class="text-rose-500">*</span>
+              </label>
+              <input id="student-code" type="text" required placeholder="مثال: دهم انسانی - کلاس ۱۰۲"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 outline-none transition text-sm" />
+            </div>
+
+            <button id="btn-start-exam" type="submit"
+              class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-l from-teal-700 to-cyan-700 hover:from-teal-800 hover:to-cyan-800 text-white font-extrabold text-base shadow-sm transition flex items-center justify-center gap-2">
+              <span>شروع آزمون</span>
+              <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۲. صفحه اجرای آزمون -->
+    <section id="view-exam" class="hidden exam-protected space-y-5">
+      <!-- نوار وضعیت دانش‌آموز -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div id="exam-student-avatar" class="w-10 h-10 rounded-full bg-cyan-100 text-navy-900 font-black flex items-center justify-center text-sm shrink-0">د</div>
+          <div>
+            <div id="exam-student-name-display" class="font-bold text-navy-900 text-sm"></div>
+            <div id="exam-student-code-display" class="text-xs text-slate-500"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">
+            پاسخ داده‌شده: <strong id="answered-count" class="text-teal-700">۰</strong> از ۱۵
+          </span>
+          <span id="tab-switch-pill" class="hidden px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">
+            خروج از صفحه: <span id="tab-switch-count-ui">۰</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- نقشه ناوبری سریع سؤالات ۱ تا ۱۵ -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold text-slate-600">نقشه سریع سؤالات (۱ تا ۱۵)</span>
+          <div class="flex items-center gap-3 text-[11px] text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span>پاسخ‌داده</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-navy-900 inline-block"></span>سؤال جاری</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span>نزده</span>
+          </div>
+        </div>
+        <div id="question-nav-grid" class="grid gap-2" style="grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));"></div>
+      </div>
+
+      <!-- کارت سؤال جاری -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 gap-2">
+          <span id="current-q-badge" class="px-3.5 py-1.5 rounded-xl bg-navy-900 text-white text-xs sm:text-sm font-bold">سؤال ۱ از ۱۵</span>
+          <button id="btn-clear-answer" type="button"
+            class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition flex items-center gap-1 px-3 py-1.5 rounded-xl hover:bg-rose-50">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            پاک کردن انتخاب (نزده)
+          </button>
+        </div>
+
+        <!-- صورت سؤال + بیت یا واژه‌های عروضی -->
+        <div id="question-prompt-container" class="space-y-4"></div>
+
+        <!-- ۴ گزینه -->
+        <div id="question-options-container" class="space-y-3"></div>
+
+        <!-- دکمه‌های ناوبری و ثبت نهایی -->
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-prev-q" type="button"
+            class="px-4 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+            → سؤال قبلی
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <button id="btn-next-q" type="button"
+              class="px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm transition">
+              سؤال بعدی ←
+            </button>
+            <button id="btn-finish-exam" type="button"
+              class="px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-sm shadow-sm transition">
+              ثبت نهایی آزمون
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۳. صفحه کارنامه و وضعیت ارسال نتیجه برای دانش‌آموز -->
+    <section id="view-result" class="hidden max-w-2xl mx-auto space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-l from-navy-900 to-teal-800 text-white p-6 sm:p-7 text-center">
+          <div class="w-14 h-14 mx-auto rounded-full bg-cyan-400/20 border border-cyan-300/40 flex items-center justify-center mb-3">
+            <svg class="w-8 h-8 text-cyan-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-black">آزمون شما به پایان رسید</h2>
+          <p id="result-student-info" class="text-cyan-100 text-sm mt-1.5"></p>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <!-- باکس وضعیت ارسال به سامانه گوگل شیت دبیر -->
+          <div id="sheet-sync-box" class="rounded-2xl border p-4 text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div id="sheet-sync-icon" class="shrink-0"></div>
+              <div>
+                <div id="sheet-sync-title" class="font-bold">در حال ارسال نتیجه به سامانه دبیر...</div>
+                <div id="sheet-sync-desc" class="text-xs mt-0.5 opacity-90">لطفاً تا تکمیل ثبت، صفحه را نبندید.</div>
+              </div>
+            </div>
+            <button id="btn-retry-sync" type="button"
+              class="hidden shrink-0 px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition">
+              تلاش مجدد برای ارسال نتیجه
+            </button>
+          </div>
+
+          <!-- آمارهای کلیدی کارنامه -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3.5">
+              <div class="text-xs text-teal-800 font-semibold">نمره از ۲۰</div>
+              <div id="res-score-20" class="text-2xl font-black text-teal-900 mt-1">۰</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="text-xs text-slate-600 font-semibold">درصد خام</div>
+              <div id="res-percent-raw" class="text-xl font-extrabold text-navy-900 mt-1">۰٪</div>
+            </div>
+            <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-3.5">
+              <div class="text-xs text-cyan-800 font-semibold">درصد کنکوری</div>
+              <div id="res-percent-neg" class="text-xl font-extrabold text-cyan-900 mt-1">۰٪</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="text-xs text-slate-600 font-semibold">مدت پاسخ‌دهی</div>
+              <div id="res-time-spent" class="text-lg font-extrabold text-navy-900 mt-1" dir="ltr">00:00</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center text-sm">
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">درست: <span id="res-correct">۰</span></div>
+            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">غلط: <span id="res-wrong">۰</span></div>
+            <div class="p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-bold">نزده: <span id="res-blank">۰</span></div>
+          </div>
+
+          <div class="text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200">
+            <span>نحوه پایان آزمون: <strong id="res-finish-mode" class="text-slate-800"></strong></span>
+            <span>تعداد خروج از صفحه: <strong id="res-tab-switches" class="text-slate-800">۰</strong></span>
+          </div>
+
+          <!-- یادداشت پیش‌فرض مخفی بودن کلید سؤالات -->
+          <div id="key-hidden-notice" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-600 text-center">
+            پاسخ‌نامه و کلید سؤالات به منظور حفظ امنیت آزمون تا پایان مهلت کلاس غیرفعال است.
+          </div>
+
+          <!-- بخش مرور کلید (فقط در صورت فعال‌سازی در پنل مدیریت دبیر) -->
+          <div id="student-review-container" class="hidden space-y-3 pt-4 border-t border-slate-200"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۴. پنل مدیریت دبیر -->
+    <section id="view-teacher" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-lg font-black text-navy-900">پنل مدیریت دبیر — آقای پیرو</h2>
+          <p class="text-xs text-slate-500 mt-0.5">مدیریت تنظیمات، تست اتصال گوگل شیت، مشاهده کلید، آمار محلی و خروجی اکسل</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-test-webhook-top" type="button"
+            class="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            ارسال رکورد تستی به گوگل شیت
+          </button>
+          <button id="btn-export-csv" type="button"
+            class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            خروجی اکسل (CSV)
+          </button>
+          <button id="btn-exit-teacher" type="button"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            بازگشت به آزمون
+          </button>
+        </div>
+      </div>
+
+      <!-- پیام وضعیت تست اتصال گوگل شیت -->
+      <div id="webhook-test-status" class="hidden rounded-2xl border p-4 text-sm font-semibold"></div>
+
+      <!-- تب‌های پنل دبیر -->
+      <div class="flex gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+        <button data-tab="results" class="teacher-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-navy-900 text-white shrink-0">نتایج محلی</button>
+        <button data-tab="analytics" class="teacher-tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 shrink-0">تحلیل آماری سؤالات</button>
+        <button data-tab="key" class="teacher-tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 shrink-0">کلید کامل ۱۵ سؤال</button>
+        <button data-tab="settings" class="teacher-tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 shrink-0">تنظیمات و گوگل شیت</button>
+      </div>
+
+      <!-- تب ۱: جدول نتایج محلی -->
+      <div id="teacher-tab-results" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-bold text-slate-700">نتایج ثبت‌شده روی این دستگاه: <span id="total-submissions-count" class="text-teal-700">۰</span></span>
+          <span class="text-xs px-3 py-1 rounded-lg bg-cyan-50 text-cyan-900 border border-cyan-200 font-semibold">
+            نتایج تمام دانش‌آموزان به‌صورت خودکار به Google Sheet ارسال می‌شود
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-3 font-bold">نام و نام خانوادگی</th>
+                <th class="p-3 font-bold">کلاس / کد</th>
+                <th class="p-3 font-bold text-center">درست / غلط / نزده</th>
+                <th class="p-3 font-bold text-center">درصد خام</th>
+                <th class="p-3 font-bold text-center">درصد کنکوری</th>
+                <th class="p-3 font-bold text-center">نمره از ۲۰</th>
+                <th class="p-3 font-bold text-center">زمان</th>
+                <th class="p-3 font-bold text-center">خروج</th>
+                <th class="p-3 font-bold text-center">پایان</th>
+                <th class="p-3 font-bold text-center">جزئیات</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-results-tbody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="10" class="p-8 text-center text-slate-400">هنوز نتیجه‌ای روی این دستگاه ثبت نشده است.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- تب ۲: تحلیل آماری سؤالات -->
+      <div id="teacher-tab-analytics" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <h3 class="font-bold text-navy-900 text-sm sm:text-base">درصد پاسخ‌گویی صحیح به تفکیک شماره اصلی سؤال (۱ تا ۱۵)</h3>
+        <div id="analytics-bars-container" class="space-y-3"></div>
+      </div>
+
+      <!-- تب ۳: کلید کامل ۱۵ سؤال برای دبیر -->
+      <div id="teacher-tab-key" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <h3 class="font-bold text-navy-900 text-sm sm:text-base">پاسخ‌نامه و کلید رسمی آزمون تمرین تقطیع ساده</h3>
+        <div id="teacher-key-container" class="space-y-3"></div>
+      </div>
+
+      <!-- تب ۴: تنظیمات آزمون و وب‌هوک -->
+      <div id="teacher-tab-settings" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
+        <form id="teacher-settings-form" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <label for="setting-duration" class="block text-sm font-bold text-slate-700 mb-1.5">مدت زمان آزمون (دقیقه)</label>
+            <input id="setting-duration" type="number" min="1" max="120" value="20"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 outline-none text-sm" />
+          </div>
+
+          <div>
+            <label for="setting-password" class="block text-sm font-bold text-slate-700 mb-1.5">رمز عبور پنل دبیر</label>
+            <input id="setting-password" type="text" value="1234"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 outline-none text-sm" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="setting-webhook" class="block text-sm font-bold text-slate-700 mb-1.5">
+              لینک وب‌هوک گوگل شیت (از پیش تنظیم‌شده و فعال برای همه دانش‌آموزان)
+            </label>
+            <input id="setting-webhook" type="url" dir="ltr"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 outline-none text-xs sm:text-sm text-left bg-slate-50 font-mono" />
+            <p class="text-xs text-slate-500 mt-1.5">
+              این آدرس به‌صورت ثابت داخل کد برنامه ذخیره شده است؛ بنابراین روی گوشی تمامی دانش‌آموزان به‌طور خودکار فعال خواهد بود.
+            </p>
+          </div>
+
+          <div class="md:col-span-2 flex items-center gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <input id="setting-show-key" type="checkbox" class="w-5 h-5 accent-teal-700 rounded cursor-pointer" />
+            <label for="setting-show-key" class="text-sm font-semibold text-slate-700 cursor-pointer">
+              نمایش پاسخ‌نامه و کلید سؤالات به دانش‌آموز پس از ثبت آزمون (به‌صورت پیش‌فرض غیرفعال برای جلوگیری از انتشار کلید)
+            </label>
+          </div>
+
+          <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap gap-2">
+              <button type="submit"
+                class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm transition">
+                ذخیره تنظیمات
+              </button>
+              <button id="btn-test-webhook-settings" type="button"
+                class="px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-sm transition">
+                ارسال رکورد تستی به گوگل شیت
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-reset-device-lock" type="button"
+                class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs sm:text-sm transition">
+                باز کردن قفل شرکت مجدد در این دستگاه
+              </button>
+              <button id="btn-clear-all-results" type="button"
+                class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs sm:text-sm transition">
+                پاکسازی نتایج محلی
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== مودال‌های سفارشی (بدون alert و confirm) ==================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <h3 id="modal-title" class="text-lg font-extrabold text-navy-900"></h3>
+      <div id="modal-body" class="text-sm text-slate-600 leading-relaxed"></div>
+      <div id="modal-actions" class="flex justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- مودال ورود رمز پنل دبیر -->
+  <div id="teacher-login-modal" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+      <h3 class="text-lg font-extrabold text-navy-900">ورود به پنل مدیریت دبیر</h3>
+      <p class="text-xs text-slate-500">رمز عبور پنل مدیریت را وارد کنید (پیش‌فرض: 1234)</p>
+      <input id="teacher-pass-input" type="password" dir="ltr" placeholder="••••"
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-teal-600 outline-none text-center tracking-widest text-lg" />
+      <p id="teacher-pass-error" class="hidden text-xs text-rose-600 font-bold">رمز عبور واردشده نادرست است.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-teacher-login" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">انصراف</button>
+        <button id="btn-confirm-teacher-login" type="button" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold">ورود</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال جزئیات پاسخ‌برگ دانش‌آموز در پنل دبیر -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 bg-navy-900 text-white flex items-center justify-between gap-2">
+        <div>
+          <h3 id="detail-modal-title" class="font-bold text-base">جزئیات پاسخ‌برگ</h3>
+          <p id="detail-modal-subtitle" class="text-xs text-cyan-200 mt-0.5"></p>
+        </div>
+        <button id="btn-close-detail-modal" type="button" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="detail-modal-content" class="p-5 overflow-y-auto space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== منطق کامل برنامه ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         ۱. آدرس ثابت وب‌هوک Google Apps Script (فعال روی دستگاه همه دانش‌آموزان)
+         ========================================================================= */
+      const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby0JXJxJ7yBrEfD-U4EQi-52bOyU4OEESceZ672lM57Wt3DxAzO-LD7aNR2rfCdgY6T/exec";
+
+      const STORAGE_KEYS = {
+        SETTINGS: 'taqti_exam_settings_v3',
+        RESULTS: 'taqti_exam_results_v3',
+        SESSION: 'taqti_exam_active_session_v3',
+        LOCK: 'taqti_exam_device_lock_v3'
+      };
+
+      const DEFAULT_SETTINGS = {
+        durationMinutes: 20,
+        showKeyToStudent: false, // به‌صورت پیش‌فرض غیرفعال برای جلوگیری از انتشار اسکرین‌شات کلید
+        teacherPassword: '1234',
+        webhookUrl: DEFAULT_WEBHOOK_URL
+      };
+
+      /* =========================================================================
+         ۲. بانک کامل و دقیق ۱۵ سؤال (دقیقاً مطابق فایل اصلی و کلید رسمی)
+         ترتیب توکن‌های عروضی از اولین هجا (سمت راست) به آخرین هجا (سمت چپ) است.
+         ========================================================================= */
+      const QUESTION_BANK = [
+        {
+          id: 1,
+          prompt: 'خط عروضی واژه‌های کدام گزینه درست است؟',
+          options: [
+            { idx: 0, text: 'خودخواهی ← خُدخواهی / تو ← تُ / مرنجان ← مَرَنجان' },
+            { idx: 1, text: 'معمولاً ← معمولن / هرچه ← هَرچِ / مجموعه ← مَجموعِ' },
+            { idx: 2, text: 'عزّت ← عِزَت / پشتوانه ← پُشتوانِ / خواستن ← خاستَن' },
+            { idx: 3, text: 'خویش ← خیش / که ← کِ / خورشید ← خُورشید' }
+          ],
+          correctIdx: 1
+        },
+        {
+          id: 2,
+          prompt: 'با توجه به علائم هجایی هر واژه، چند کلمه با حذف همزه نشانه‌گذاری شده است؟',
+          prosodyItems: [
+            { word: 'دانش‌آموز', pattern: ['–', 'U', '–', '–', 'U'] },
+            { word: 'شب‌افروز', pattern: ['U', '–', '–', 'U'] },
+            { word: 'دست‌انداز', pattern: ['–', 'U', '–', '–', 'U'] },
+            { word: 'جنگ‌افزار', pattern: ['–', '–', '–', 'U'] },
+            { word: 'شرم‌آور', pattern: ['–', '–', '–'] },
+            { word: 'خراب‌آباد', pattern: ['U', '–', 'U', '–', '–', 'U'] }
+          ],
+          options: [
+            { idx: 0, text: 'دو' },
+            { idx: 1, text: 'سه' },
+            { idx: 2, text: 'چهار' },
+            { idx: 3, text: 'پنج' }
+          ],
+          correctIdx: 2
+        },
+        {
+          id: 3,
+          prompt: 'شکل هجایی مقابل کدام گزینه <u class="decoration-2 underline-offset-4 text-rose-700 font-black">نادرست</u> است؟',
+          options: [
+            { idx: 0, text: 'زان روز که گردیده‌ام از خانه به دوشان:', prosody: ['–', '–', 'U', 'U', '–', '–', 'U', 'U', '–', '–', 'U', 'U', '–', '–'] },
+            { idx: 1, text: 'شیشه چو بشکست پیش شیشه‌گر آید:', prosody: ['–', 'U', 'U', '–', '–', 'U', '–', 'U', '–', 'U', 'U', '–', '–'] },
+            { idx: 2, text: 'ای کاشکی ز خواسته مفلس نبودمی:', prosody: ['–', '–', 'U', '–', 'U', '–', 'U', '–', '–', '–', 'U', '–', 'U', '–'] },
+            { idx: 3, text: 'بیرون شو از این دو رنگ این ساعت:', prosody: ['–', '–', 'U', 'U', '–', 'U', '–', 'U', '–', '–', '–'] }
+          ],
+          correctIdx: 2
+        },
+        {
+          id: 4,
+          prompt: 'کدام گزاره درباره وزن شعر فارسی <u class="decoration-2 underline-offset-4 text-rose-700 font-black">نادرست</u> است؟',
+          options: [
+            { idx: 0, text: 'علمی که قواعد وزن شعر و طبقه‌بندی وزن‌ها را از جنبه نظری و عملی تعیین می‌کند، «تقطیع» نام دارد.' },
+            { idx: 1, text: 'حروفی که در خط هست، اما به تلفظ درنمی‌آید، در خط عروضی حذف می‌شود.' },
+            { idx: 2, text: 'برای دستیابی به وزن یک بیت، آن را به ارکان و سپس به هجاها تقسیم می‌کنیم.' },
+            { idx: 3, text: 'مصوّت بلند از نظر کشش آوایی دو حرف به شمار می‌آید، اما درباره مصوّت کوتاه این‌گونه نیست.' }
+          ],
+          correctIdx: 0
+        },
+        {
+          id: 5,
+          prompt: 'در بسیاری از زبان‌های دیگر و در شعر فارسی، واحد وزن ................ است.',
+          options: [
+            { idx: 0, text: 'بیت' },
+            { idx: 1, text: 'ردیف' },
+            { idx: 2, text: 'مصراع' },
+            { idx: 3, text: 'قافیه' }
+          ],
+          correctIdx: 2
+        },
+        {
+          id: 6,
+          prompt: 'خط عروضی بیت زیر در کدام گزینه آمده است؟',
+          couplet: ['ز دریا دود رنگ ابری برآمد', 'به روزی پاک ناگه شب برآمد'],
+          options: [
+            { idx: 0, couplet: ['زِ / دَر / یا / دو / دِ / رَن / گِ / اَب / ری / بَ / را / مَد', 'بِ / رو / زی / پا / ک / نا / گَه / شَ / بَ / را / مَد'] },
+            { idx: 1, couplet: ['زِ / دَر / یا / دو / دِ / رَن / گَب / ری / بَ / را / مَد', 'بِ / رو / زی / پا / ک / نا / گَه / شَب / بَ / را / مَد'] },
+            { idx: 2, couplet: ['زِ / دَریا / دودِ / رَنگ / اَب / ری / بَ / را / مَد', 'بِ / روزی / پا / ک / نا / گَه / شَب / بَ / را / مَد'] },
+            { idx: 3, couplet: ['زِ / دَر / یا / دو / دِ / رَن / گَب / ری / بَ / را / مَد', 'بِ / رو / زی / پا / ک / نا / گَ / شَب / بَ / را / مَد'] }
+          ],
+          correctIdx: 1
+        },
+        {
+          id: 7,
+          prompt: 'در خوانش کدام مصراع همزه حذف می‌شود؟',
+          options: [
+            { idx: 0, text: 'بر کرمت نوشته‌ام عذر گناه خویش را' },
+            { idx: 1, text: 'بر چهره ز ابر آتشین طوفان ریز' },
+            { idx: 2, text: 'هرکه چیزی دوست دارد جان و دل بر وی گمارد' },
+            { idx: 3, text: 'روزگار است اینکه گه عزّت دهد گه خوار دارد' }
+          ],
+          correctIdx: 3
+        },
+        {
+          id: 8,
+          prompt: 'وزن کدام یک از ابیات زیر با سایر گزینه‌ها متفاوت است؟',
+          options: [
+            { idx: 0, couplet: ['بیا تا گل برافشانیم و می در ساغر اندازیم', 'فلک را سقف بشکافیم و طرحی نو دراندازیم'] },
+            { idx: 1, couplet: ['ترک ما کردی برو هم‌صحبت اغیار باش', 'یار ما چون نیستی با هر که خواهی یار باش'] },
+            { idx: 2, couplet: ['الا یا ایّها الساقی اَدِر کأساً و ناولها', 'که عشق آسان نمود اوّل ولی افتاد مشکل‌ها'] },
+            { idx: 3, couplet: ['چنانت دوست می‌دارم که گر روزی فراق افتد', 'تو صبر از من توانی کرد و من صبر از تو نتوانم'] }
+          ],
+          correctIdx: 1
+        },
+        {
+          id: 9,
+          prompt: 'کدام یک از علامت‌های هجایی زیر غیرپایانی است؟',
+          options: [
+            { idx: 0, prosody: ['–', 'U', 'U', '–'] },
+            { idx: 1, prosody: ['U', 'U', '–', '–'] },
+            { idx: 2, prosody: ['U', 'U', '–', 'U'] },
+            { idx: 3, prosody: ['–', 'U', '–', '–'] }
+          ],
+          correctIdx: 2
+        },
+        {
+          id: 10,
+          prompt: 'کدام واژه از نظر شمارش خط عروضی «هشت» حرف است؟',
+          options: [
+            { idx: 0, text: 'مدرس' },
+            { idx: 1, text: 'خودکار' },
+            { idx: 2, text: 'التماس' },
+            { idx: 3, text: 'خواستن' }
+          ],
+          correctIdx: 0
+        },
+        {
+          id: 11,
+          prompt: 'کدام گزینه در مورد قواعد خط عروضی <u class="decoration-2 underline-offset-4 text-rose-700 font-black">نادرست</u> است؟',
+          options: [
+            { idx: 0, text: 'حرف مشدّد را دوبار می‌نویسیم.' },
+            { idx: 1, text: 'باید به شکل نوشتاری کلمات توجه کرد.' },
+            { idx: 2, text: 'همزه ابتدایی کلمات اگر تلفظ نشود، حذف می‌شود.' },
+            { idx: 3, text: 'در خط عروضی باید حرکات را گذاشت.' }
+          ],
+          correctIdx: 1
+        },
+        {
+          id: 12,
+          prompt: 'نشانه‌های هجایی مصراع «جهانی کاندرو هر دل که بینی شادمان بینی» در کدام گزینه درست آمده است؟',
+          options: [
+            { idx: 0, prosody: ['U', '–', 'U', '–', 'U', '–', '–', '–', 'U', '–', '–', '–', 'U', 'U', '–', '–'] },
+            { idx: 1, prosody: ['U', '–', '–', '–', 'U', '–', '–', '–', 'U', '–', 'U', '–', 'U', '–', '–', '–'] },
+            { idx: 2, prosody: ['U', '–', '–', '–', 'U', '–', 'U', '–', 'U', '–', '–', '–', 'U', '–', '–', '–'] },
+            { idx: 3, prosody: ['U', '–', '–', '–', 'U', '–', '–', '–', 'U', '–', '–', '–', 'U', '–', '–', '–'] }
+          ],
+          correctIdx: 3
+        },
+        {
+          id: 13,
+          prompt: 'تقطیع هجایی مصراع اول بیت زیر در کدام گزینه آمده است؟',
+          couplet: ['من از آن حسن روزافزون که یوسف داشت دانستم', 'که عشق از پردهٔ عصمت برون آرد زلیخا را'],
+          options: [
+            { idx: 0, prosody: ['–', 'U', 'U', '–', '/', '–', 'U', 'U', '–', '/', '–', 'U', 'U', '–', '/', '–', 'U', 'U', '–'] },
+            { idx: 1, prosody: ['U', '–', '–', '/', 'U', '–', '–', '/', 'U', '–', '–', '–'] },
+            { idx: 2, prosody: ['U', '–', '–', '–', '/', 'U', '–', '–', '–', '/', 'U', '–', '–', '–', '/', 'U', '–', '–', '–'] },
+            { idx: 3, prosody: ['U', 'U', '–', '–', '/', 'U', 'U', '–', '–', '/', 'U', 'U', '–', '–', '/', 'U', 'U', '–', '–'] }
+          ],
+          correctIdx: 2
+        },
+        {
+          id: 14,
+          prompt: 'تقطیع هجایی مصراع دوم بیت زیر در کدام گزینه آمده است؟',
+          couplet: ['بیا تا گل برافشانیم و می در ساغر اندازیم', 'فلک را سقف بشکافیم و طرحی نو دراندازیم'],
+          options: [
+            { idx: 0, prosody: ['U', '–', '–', 'U', '–', '–', 'U', '–', 'U', '–', '–'] },
+            { idx: 1, prosody: ['–', '–', 'U', '–', '–', '–', 'U', '–', '–', '–', 'U', '–'] },
+            { idx: 2, prosody: ['U', '–', 'U', '–', 'U', '–', 'U', '–', 'U', '–', 'U', '–', 'U', '–', 'U', '–'] },
+            { idx: 3, prosody: ['U', '–', '–', '–', 'U', '–', '–', '–', 'U', '–', '–', '–', 'U', '–', '–', '–'] }
+          ],
+          correctIdx: 3
+        },
+        {
+          id: 15,
+          prompt: 'علائم هجایی مصراع «گر صبح‌دم به دامن گلشن گذر کنی» کدام است؟',
+          options: [
+            { idx: 0, prosody: ['–', 'U', '–', '–', '–', 'U', '–', '–', '–', 'U', '–'] },
+            { idx: 1, prosody: ['–', '–', 'U', '–', 'U', '–', 'U', 'U', '–', '–', 'U', '–', 'U', '–'] },
+            { idx: 2, prosody: ['–', 'U', '–', 'U', '–', 'U', 'U', '–', '–', 'U', '–', 'U', '–', 'U', 'U', '–'] },
+            { idx: 3, prosody: ['–', '–', 'U', '–', '–', '–', 'U', '–', '–', '–', 'U', '–'] }
+          ],
+          correctIdx: 1
+        }
+      ];
+
+      /* =========================================================================
+         ۳. تابع اختصاصی رندر علائم عروضی (راست‌به‌چپ تضمینی بدون خطای BiDi)
+         ========================================================================= */
+      function renderProsody(pattern) {
+        if (!pattern) return '';
+        const tokens = Array.isArray(pattern) ? pattern : Array.from(String(pattern));
+        let html = '<span class="prosody-container" aria-label="الگوی هجایی از راست به چپ">';
+        for (const token of tokens) {
+          if (token === '–' || token === '-' || token === '—') {
+            html += '<span class="prosody-long" title="هجای بلند"></span>';
+          } else if (token === 'U' || token === 'u') {
+            html += '<span class="prosody-short" title="هجای کوتاه">U</span>';
+          } else if (token === '/') {
+            html += '<span class="prosody-slash" title="جداکننده رکن">/</span>';
+          }
+        }
+        html += '</span>';
+        return html;
+      }
+
+      /* توابع کمکی امن برای localStorage و قالب‌بندی فارسی */
+      function safeGetJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeSetJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          console.warn('Storage write skipped:', err);
+        }
+      }
+
+      function safeRemove(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (err) {}
+      }
+
+      function toFaDigits(input) {
+        return String(input).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+
+      function formatSeconds(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function formatDurationPersian(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${mins} دقیقه و ${rem} ثانیه`;
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* =========================================================================
+         ۴. وضعیت برنامه (State)
+         ========================================================================= */
+      const state = {
+        settings: { ...DEFAULT_SETTINGS },
+        localResults: [],
+        examActive: false,
+        session: null,
+        timerInterval: null,
+        lastBlurTime: 0,
+        lastSubmittedPayload: null
+      };
+
+      function loadInitialState() {
+        const savedSettings = safeGetJSON(STORAGE_KEYS.SETTINGS, null);
+        state.settings = {
+          ...DEFAULT_SETTINGS,
+          ...(savedSettings || {}),
+          webhookUrl: (savedSettings && savedSettings.webhookUrl && savedSettings.webhookUrl.trim())
+            ? savedSettings.webhookUrl.trim()
+            : DEFAULT_WEBHOOK_URL
+        };
+        state.localResults = safeGetJSON(STORAGE_KEYS.RESULTS, []);
+        applySettingsToUI();
+
+        // بررسی وجود آزمون نیمه‌تمام (جلوگیری از ریست تایمر با رفرش صفحه)
+        const savedSession = safeGetJSON(STORAGE_KEYS.SESSION, null);
+        if (savedSession && savedSession.studentName && Array.isArray(savedSession.questionOrder)) {
+          state.session = savedSession;
+          const remaining = Math.ceil((savedSession.endTime - Date.now()) / 1000);
+          if (remaining <= 0) {
+            state.examActive = true;
+            submitExam('اتمام زمان');
+          } else {
+            resumeExamFromSession();
+          }
+          return;
+        }
+
+        // بررسی قفل شرکت مجدد روی این مرورگر
+        const lockData = safeGetJSON(STORAGE_KEYS.LOCK, null);
+        updateLockUI(!!(lockData && lockData.locked));
+      }
+
+      function updateLockUI(isLocked) {
+        const banner = document.getElementById('already-taken-banner');
+        const startBtn = document.getElementById('btn-start-exam');
+        const nameInput = document.getElementById('student-name');
+        const codeInput = document.getElementById('student-code');
+
+        if (isLocked) {
+          banner.classList.remove('hidden');
+          startBtn.disabled = true;
+          startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          nameInput.disabled = true;
+          codeInput.disabled = true;
+        } else {
+          banner.classList.add('hidden');
+          startBtn.disabled = false;
+          startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          nameInput.disabled = false;
+          codeInput.disabled = false;
+        }
+      }
+
+      function applySettingsToUI() {
+        document.getElementById('login-duration-text').textContent = `${toFaDigits(state.settings.durationMinutes)} دقیقه`;
+        document.getElementById('setting-duration').value = state.settings.durationMinutes;
+        document.getElementById('setting-password').value = state.settings.teacherPassword;
+        document.getElementById('setting-webhook').value = state.settings.webhookUrl || DEFAULT_WEBHOOK_URL;
+        document.getElementById('setting-show-key').checked = !!state.settings.showKeyToStudent;
+      }
+
+      /* =========================================================================
+         ۵. مودال سفارشی و تغییر نماها
+         ========================================================================= */
+      function showModal(title, bodyHtml, buttons = [{ text: 'متوجه شدم', primary: true }]) {
+        const modal = document.getElementById('custom-modal');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const actionsEl = document.getElementById('modal-actions');
+        actionsEl.innerHTML = '';
+
+        buttons.forEach((btn) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = btn.text;
+          b.className = btn.primary
+            ? 'px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition'
+            : 'px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition';
+          b.onclick = () => {
+            modal.classList.add('hidden');
+            if (btn.onClick) btn.onClick();
+          };
+          actionsEl.appendChild(b);
+        });
+        modal.classList.remove('hidden');
+      }
+
+      function switchView(viewId) {
+        ['view-login', 'view-exam', 'view-result', 'view-teacher'].forEach((id) => {
+          document.getElementById(id).classList.add('hidden');
+        });
+        document.getElementById(viewId).classList.remove('hidden');
+
+        const teacherBtn = document.getElementById('btn-open-teacher-login');
+        const timerBadge = document.getElementById('exam-timer-badge');
+        if (viewId === 'view-exam') {
+          teacherBtn.classList.add('hidden');
+          timerBadge.classList.remove('hidden');
+          timerBadge.classList.add('flex');
+        } else {
+          timerBadge.classList.add('hidden');
+          timerBadge.classList.remove('flex');
+          teacherBtn.classList.toggle('hidden', viewId === 'view-teacher');
+        }
+      }
+
+      /* =========================================================================
+         ۶. اتصال استاندارد به وب‌هوک Google Apps Script (بدون خطای CORS)
+         ========================================================================= */
+      async function postToGoogleSheet(payload) {
+        const url = (state.settings.webhookUrl && state.settings.webhookUrl.trim())
+          ? state.settings.webhookUrl.trim()
+          : DEFAULT_WEBHOOK_URL;
+
+        if (!navigator.onLine) {
+          throw new Error('اتصال اینترنت برقرار نیست.');
+        }
+
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      }
+
+      /* مدیریت رابط کاربری وضعیت ارسال در کارنامه دانش‌آموز */
+      function setSyncUI(status) {
+        const box = document.getElementById('sheet-sync-box');
+        const icon = document.getElementById('sheet-sync-icon');
+        const title = document.getElementById('sheet-sync-title');
+        const desc = document.getElementById('sheet-sync-desc');
+        const retryBtn = document.getElementById('btn-retry-sync');
+
+        if (status === 'sending') {
+          box.className = 'rounded-2xl border border-sky-200 bg-sky-50 text-sky-900 p-4 text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+          icon.innerHTML = '<div class="w-5 h-5 border-2 border-sky-600 border-t-transparent rounded-full animate-spin"></div>';
+          title.textContent = 'در حال ارسال نتیجه به سامانه دبیر (آقای پیرو)...';
+          desc.textContent = 'لطفاً چند لحظه منتظر بمانید.';
+          retryBtn.classList.add('hidden');
+        } else if (status === 'success') {
+          box.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900 p-4 text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+          icon.innerHTML = '<svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+          title.textContent = 'ثبت موفق برای دبیر آقای پیرو';
+          desc.textContent = 'نمره، درصدها و جزئیات پاسخ‌برگ شما با موفقیت در جدول دبیر ثبت شد.';
+          retryBtn.classList.add('hidden');
+        } else {
+          box.className = 'rounded-2xl border border-rose-200 bg-rose-50 text-rose-900 p-4 text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+          icon.innerHTML = '<svg class="w-6 h-6 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+          title.textContent = 'خطا در ارسال خودکار به سامانه دبیر';
+          desc.textContent = 'اتصال اینترنت خود را بررسی کنید و روی دکمه «تلاش مجدد برای ارسال نتیجه» بزنید.';
+          retryBtn.classList.remove('hidden');
+        }
+      }
+
+      async function dispatchStudentPayload(payload) {
+        state.lastSubmittedPayload = payload;
+        setSyncUI('sending');
+        try {
+          await postToGoogleSheet(payload);
+          setSyncUI('success');
+        } catch (err) {
+          console.error('Webhook sync failed:', err);
+          setSyncUI('error');
+        }
+      }
+
+      /* =========================================================================
+         ۷. موتور اجرای آزمون، ذخیره وضعیت، تایمر و ضدتقلب
+         ========================================================================= */
+      function startNewExam(name, code) {
+        const durationMinutes = parseInt(state.settings.durationMinutes, 10) || 20;
+        const totalSeconds = durationMinutes * 60;
+        const now = Date.now();
+
+        // بر زدن تصادفی ترتیب ۱۵ سؤال و ترتیب ۴ گزینه هر سؤال
+        const questionOrder = shuffleArray(QUESTION_BANK.map((q) => q.id));
+        const optionOrders = {};
+        QUESTION_BANK.forEach((q) => {
+          optionOrders[q.id] = shuffleArray([0, 1, 2, 3]);
+        });
+
+        state.session = {
+          studentName: name,
+          studentCode: code,
+          questionOrder,
+          optionOrders,
+          answers: {}, // { questionId: originalOptionIdx }
+          currentIndex: 0,
+          startTime: now,
+          endTime: now + totalSeconds * 1000,
+          totalSeconds,
+          tabSwitchCount: 0
+        };
+
+        safeSetJSON(STORAGE_KEYS.SESSION, state.session);
+        resumeExamFromSession();
+      }
+
+      function resumeExamFromSession() {
+        state.examActive = true;
+        document.getElementById('exam-student-name-display').textContent = state.session.studentName;
+        document.getElementById('exam-student-code-display').textContent = `کلاس / شماره: ${state.session.studentCode}`;
+        document.getElementById('exam-student-avatar').textContent = state.session.studentName.trim().charAt(0) || 'د';
+
+        if (state.session.tabSwitchCount > 0) {
+          document.getElementById('tab-switch-pill').classList.remove('hidden');
+          document.getElementById('tab-switch-count-ui').textContent = toFaDigits(state.session.tabSwitchCount);
+        } else {
+          document.getElementById('tab-switch-pill').classList.add('hidden');
+        }
+
+        switchView('view-exam');
+        renderQuestionNav();
+        renderCurrentQuestion();
+        startTimerLoop();
+      }
+
+      function saveSession() {
+        if (state.session) {
+          safeSetJSON(STORAGE_KEYS.SESSION, state.session);
+        }
+      }
+
+      function startTimerLoop() {
+        clearInterval(state.timerInterval);
+        const tick = () => {
+          if (!state.examActive || !state.session) return;
+          const remaining = Math.max(0, Math.ceil((state.session.endTime - Date.now()) / 1000));
+          document.getElementById('timer-display').textContent = formatSeconds(remaining);
+
+          const badge = document.getElementById('exam-timer-badge');
+          if (remaining <= 120) {
+            badge.classList.add('timer-danger', 'border-rose-300');
+          } else {
+            badge.classList.remove('timer-danger', 'border-rose-300');
+          }
+
+          if (remaining <= 0) {
+            clearInterval(state.timerInterval);
+            submitExam('اتمام زمان');
+          }
+        };
+        tick();
+        state.timerInterval = setInterval(tick, 1000);
+      }
+
+      /* شمارشگر خروج از صفحه (visibilitychange و blur) */
+      function handleTabLeave() {
+        if (!state.examActive || !state.session) return;
+        const now = Date.now();
+        if (now - state.lastBlurTime < 1500) return;
+        state.lastBlurTime = now;
+
+        state.session.tabSwitchCount += 1;
+        saveSession();
+
+        const pill = document.getElementById('tab-switch-pill');
+        pill.classList.remove('hidden');
+        document.getElementById('tab-switch-count-ui').textContent = toFaDigits(state.session.tabSwitchCount);
+
+        showModal(
+          'هشدار خروج از صفحه آزمون',
+          `<p>دانش‌آموز گرامی، خروج شما از صفحه آزمون ثبت شد (تعداد دفعات ثبت‌شده: <strong class="text-rose-600">${toFaDigits(state.session.tabSwitchCount)}</strong>).</p>
+           <p class="mt-2">لطفاً تا ثبت نهایی آزمون در همین صفحه بمانید؛ تعداد خروج در کارنامه ارسالی برای آقای پیرو درج می‌شود.</p>`
+        );
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && state.examActive) handleTabLeave();
+      });
+      window.addEventListener('blur', () => {
+        if (state.examActive) handleTabLeave();
+      });
+
+      /* غیرفعال‌سازی کلیک راست و کلیدهای کپی در حین آزمون */
+      document.addEventListener('contextmenu', (e) => {
+        if (state.examActive) e.preventDefault();
+      });
+      document.addEventListener('copy', (e) => {
+        if (state.examActive) e.preventDefault();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (state.examActive && (e.ctrlKey || e.metaKey) && ['c', 'a', 'u', 's'].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+        }
+      });
+
+      /* رندر نقشه سریع شماره سؤالات */
+      function renderQuestionNav() {
+        const grid = document.getElementById('question-nav-grid');
+        grid.innerHTML = '';
+        let answeredCount = 0;
+
+        state.session.questionOrder.forEach((qId, idx) => {
+          const isAnswered = state.session.answers[qId] !== undefined;
+          if (isAnswered) answeredCount++;
+          const isCurrent = idx === state.session.currentIndex;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = toFaDigits(idx + 1);
+          btn.className = 'h-10 rounded-xl text-xs font-extrabold transition border ';
+
+          if (isCurrent) {
+            btn.className += 'bg-navy-900 text-white border-navy-900 shadow-sm scale-105';
+          } else if (isAnswered) {
+            btn.className += 'bg-teal-600 text-white border-teal-700 hover:bg-teal-700';
+          } else {
+            btn.className += 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+          }
+
+          btn.onclick = () => {
+            state.session.currentIndex = idx;
+            saveSession();
+            renderQuestionNav();
+            renderCurrentQuestion();
+          };
+          grid.appendChild(btn);
+        });
+
+        document.getElementById('answered-count').textContent = toFaDigits(answeredCount);
+      }
+
+      /* رندر سؤال جاری */
+      function renderCurrentQuestion() {
+        const qId = state.session.questionOrder[state.session.currentIndex];
+        const q = QUESTION_BANK.find((item) => item.id === qId);
+        const optOrder = state.session.optionOrders[qId];
+
+        document.getElementById('current-q-badge').textContent = `سؤال ${toFaDigits(state.session.currentIndex + 1)} از ۱۵`;
+
+        const promptBox = document.getElementById('question-prompt-container');
+        let promptHtml = `<h3 class="text-base sm:text-lg font-extrabold text-navy-900 leading-relaxed">${q.prompt}</h3>`;
+
+        if (q.couplet) {
+          promptHtml += `
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3 text-center font-bold text-navy-900 text-sm sm:text-base">
+              <div>${q.couplet[0]}</div>
+              <div>${q.couplet[1]}</div>
+            </div>`;
+        }
+
+        if (q.prosodyItems) {
+          promptHtml += `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">`;
+          q.prosodyItems.forEach((item) => {
+            promptHtml += `
+              <div class="flex items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                <span class="font-bold text-navy-900 shrink-0">${item.word}:</span>
+                ${renderProsody(item.pattern)}
+              </div>`;
+          });
+          promptHtml += `</div>`;
+        }
+
+        promptBox.innerHTML = promptHtml;
+
+        // رندر ۴ گزینه با ترتیب تصادفی
+        const optionsBox = document.getElementById('question-options-container');
+        optionsBox.innerHTML = '';
+        const labels = ['۱', '۲', '۳', '۴'];
+
+        optOrder.forEach((origIdx, displayIdx) => {
+          const opt = q.options.find((o) => o.idx === origIdx);
+          const isSelected = state.session.answers[q.id] === origIdx;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `w-full text-right p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${
+            isSelected
+              ? 'border-teal-600 bg-teal-50/70 shadow-xs'
+              : 'border-slate-200 bg-white hover:border-cyan-400 hover:bg-slate-50/70'
+          }`;
+
+          let innerHtml = '';
+          if (opt.couplet) {
+            innerHtml = `
+              <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm sm:text-base font-medium text-slate-800 leading-relaxed">
+                <div class="bg-white/70 rounded-lg px-2 py-1">${opt.couplet[0]}</div>
+                <div class="bg-white/70 rounded-lg px-2 py-1">${opt.couplet[1]}</div>
+              </div>`;
+          } else if (opt.text && opt.prosody) {
+            innerHtml = `
+              <div class="w-full flex flex-wrap items-center justify-between gap-2.5 text-sm sm:text-base font-medium text-slate-800">
+                <span>${opt.text}</span>
+                <div>${renderProsody(opt.prosody)}</div>
+              </div>`;
+          } else if (opt.prosody) {
+            innerHtml = `<div class="py-0.5">${renderProsody(opt.prosody)}</div>`;
+          } else {
+            innerHtml = `<div class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">${opt.text}</div>`;
+          }
+
+          card.innerHTML = `
+            <span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-extrabold transition ${
+              isSelected ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-600'
+            }">${labels[displayIdx]}</span>
+            <div class="flex-1 min-w-0">${innerHtml}</div>
+          `;
+
+          card.onclick = () => {
+            state.session.answers[q.id] = origIdx;
+            saveSession();
+            renderQuestionNav();
+            renderCurrentQuestion();
+          };
+
+          optionsBox.appendChild(card);
+        });
+
+        document.getElementById('btn-prev-q').disabled = state.session.currentIndex === 0;
+        document.getElementById('btn-next-q').classList.toggle('hidden', state.session.currentIndex === state.session.questionOrder.length - 1);
+      }
+
+      /* ثبت نهایی آزمون، ساخت Payload فارسی و ارسال به گوگل شیت */
+      function submitExam(finishMode) {
+        if (!state.examActive || !state.session) return;
+        state.examActive = false;
+        clearInterval(state.timerInterval);
+
+        const session = state.session;
+        let correct = 0;
+        let wrong = 0;
+        let blank = 0;
+        const detailsParts = [];
+        const answerMap = {};
+
+        // ارزیابی دقیق به ترتیب شماره اصلی سؤالات ۱ تا ۱۵
+        QUESTION_BANK.forEach((q) => {
+          const chosen = session.answers[q.id];
+          answerMap[q.id] = chosen !== undefined ? chosen : null;
+          if (chosen === undefined) {
+            blank++;
+            detailsParts.push(`س${q.id}:نزده`);
+          } else if (chosen === q.correctIdx) {
+            correct++;
+            detailsParts.push(`س${q.id}:درست`);
+          } else {
+            wrong++;
+            detailsParts.push(`س${q.id}:غلط`);
+          }
+        });
+
+        const totalQ = QUESTION_BANK.length;
+        const percentRaw = Math.round((correct / totalQ) * 1000) / 10;
+        const percentNeg = Math.round((((3 * correct - wrong) / (3 * totalQ)) * 100) * 10) / 10;
+        const score20 = Math.round(((correct / totalQ) * 20) * 100) / 100;
+        const elapsedSec = Math.min(
+          session.totalSeconds,
+          Math.max(1, Math.round((Date.now() - session.startTime) / 1000))
+        );
+        const detailsString = detailsParts.join(' | ');
+
+        // آبجکت Payload دقیقاً با کلیدهای فارسی استاندارد برای ستون‌های Google Sheet
+        const sheetPayload = {
+          "نام و نام خانوادگی": session.studentName,
+          "کلاس / کد دانش‌آموزی": session.studentCode,
+          "تعداد درست": correct,
+          "تعداد غلط": wrong,
+          "تعداد نزده": blank,
+          "درصد خام": `${percentRaw}%`,
+          "درصد با نمره منفی": `${percentNeg}%`,
+          "نمره از ۲۰": score20,
+          "مدت زمان پاسخ‌دهی": formatDurationPersian(elapsedSec),
+          "تعداد خروج از صفحه": session.tabSwitchCount,
+          "نحوه پایان آزمون": finishMode,
+          "جزئیات پاسخ‌ها": detailsString
+        };
+
+        // رکورد محلی برای جدول پنل دبیر و خروجی اکسل
+        const localRecord = {
+          id: 'rec_' + Date.now(),
+          studentName: session.studentName,
+          studentCode: session.studentCode,
+          correct,
+          wrong,
+          blank,
+          percentRaw,
+          percentNeg,
+          score20,
+          elapsedSec,
+          durationText: formatDurationPersian(elapsedSec),
+          tabSwitchCount: session.tabSwitchCount,
+          finishMode,
+          detailsString,
+          answerMap,
+          submittedAtFormatted: new Date().toLocaleString('fa-IR'),
+          sheetPayload
+        };
+
+        // ذخیره در localStorage، پاک کردن جلسه فعال و فعال‌سازی قفل شرکت مجدد
+        state.localResults.unshift(localRecord);
+        safeSetJSON(STORAGE_KEYS.RESULTS, state.localResults);
+        safeRemove(STORAGE_KEYS.SESSION);
+        safeSetJSON(STORAGE_KEYS.LOCK, { locked: true, record: localRecord });
+        state.session = null;
+        updateLockUI(true);
+
+        // نمایش کارنامه و ارسال خودکار به Google Sheet
+        renderStudentResult(localRecord);
+        switchView('view-result');
+        dispatchStudentPayload(sheetPayload);
+
+        if (finishMode === 'اتمام زمان') {
+          showModal('پایان زمان آزمون', 'زمان آزمون به پایان رسید و پاسخ‌های شما به‌صورت خودکار ثبت و برای دبیر ارسال گردید.');
+        }
+      }
+
+      /* قالب‌بندی متن گزینه برای نمایش در کلید/مرور */
+      function formatOptionForReview(opt) {
+        if (!opt) return '<span class="text-slate-400">نزده</span>';
+        if (opt.prosody && opt.text) return `${opt.text} <span class="inline-block mr-1">${renderProsody(opt.prosody)}</span>`;
+        if (opt.prosody) return renderProsody(opt.prosody);
+        if (opt.couplet) return `${opt.couplet[0]} &nbsp;/&nbsp; ${opt.couplet[1]}`;
+        return opt.text;
+      }
+
+      /* نمایش کارنامه دانش‌آموز */
+      function renderStudentResult(rec) {
+        document.getElementById('result-student-info').textContent = `${rec.studentName} • ${rec.studentCode}`;
+        document.getElementById('res-score-20').textContent = toFaDigits(rec.score20);
+        document.getElementById('res-percent-raw').textContent = `${toFaDigits(rec.percentRaw)}٪`;
+        document.getElementById('res-percent-neg').textContent = `${toFaDigits(rec.percentNeg)}٪`;
+        document.getElementById('res-time-spent').textContent = formatSeconds(rec.elapsedSec);
+        document.getElementById('res-correct').textContent = toFaDigits(rec.correct);
+        document.getElementById('res-wrong').textContent = toFaDigits(rec.wrong);
+        document.getElementById('res-blank').textContent = toFaDigits(rec.blank);
+        document.getElementById('res-finish-mode').textContent = rec.finishMode;
+        document.getElementById('res-tab-switches').textContent = toFaDigits(rec.tabSwitchCount);
+
+        const reviewBox = document.getElementById('student-review-container');
+        const hiddenNotice = document.getElementById('key-hidden-notice');
+
+        if (!state.settings.showKeyToStudent) {
+          reviewBox.classList.add('hidden');
+          hiddenNotice.classList.remove('hidden');
+          return;
+        }
+
+        hiddenNotice.classList.add('hidden');
+        reviewBox.classList.remove('hidden');
+        reviewBox.innerHTML = '<h3 class="font-extrabold text-navy-900 text-sm mb-2">پاسخ‌نامه و کلید سؤالات:</h3>';
+
+        QUESTION_BANK.forEach((q) => {
+          const chosenIdx = rec.answerMap[q.id];
+          const isBlank = chosenIdx === null || chosenIdx === undefined;
+          const isCorrect = !isBlank && chosenIdx === q.correctIdx;
+          const chosenOpt = isBlank ? null : q.options.find((o) => o.idx === chosenIdx);
+          const correctOpt = q.options.find((o) => o.idx === q.correctIdx);
+
+          reviewBox.innerHTML += `
+            <div class="p-4 rounded-2xl border text-xs sm:text-sm space-y-2 ${
+              isBlank ? 'bg-slate-50 border-slate-200' : isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'
+            }">
+              <div class="font-bold text-navy-900">سؤال ${toFaDigits(q.id)}: ${q.prompt}</div>
+              <div class="text-slate-700">پاسخ شما: ${formatOptionForReview(chosenOpt)}</div>
+              ${!isCorrect ? `<div class="text-teal-800 font-bold">پاسخ صحیح: ${formatOptionForReview(correctOpt)}</div>` : ''}
+            </div>`;
+        });
+      }
+
+      /* =========================================================================
+         ۸. پنل مدیریت دبیر (جدول، تحلیل، کلید، تست گوگل شیت و خروجی اکسل)
+         ========================================================================= */
+      function renderTeacherDashboard() {
+        const tbody = document.getElementById('teacher-results-tbody');
+        document.getElementById('total-submissions-count').textContent = toFaDigits(state.localResults.length);
+
+        if (state.localResults.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-slate-400">هنوز نتیجه‌ای روی این دستگاه ثبت نشده است.</td></tr>';
+        } else {
+          tbody.innerHTML = '';
+          state.localResults.forEach((rec, index) => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition';
+            const tabBadge = rec.tabSwitchCount > 0
+              ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">${toFaDigits(rec.tabSwitchCount)}</span>`
+              : `<span class="text-teal-700 font-bold">۰</span>`;
+
+            tr.innerHTML = `
+              <td class="p-3 font-bold text-navy-900">${escapeHtml(rec.studentName)}</td>
+              <td class="p-3 text-slate-600">${escapeHtml(rec.studentCode)}</td>
+              <td class="p-3 text-center whitespace-nowrap">
+                <span class="text-emerald-700 font-bold">${toFaDigits(rec.correct)}</span> /
+                <span class="text-rose-600 font-bold">${toFaDigits(rec.wrong)}</span> /
+                <span class="text-slate-500">${toFaDigits(rec.blank)}</span>
+              </td>
+              <td class="p-3 text-center font-semibold">${toFaDigits(rec.percentRaw)}٪</td>
+              <td class="p-3 text-center font-semibold text-cyan-800">${toFaDigits(rec.percentNeg)}٪</td>
+              <td class="p-3 text-center font-black text-navy-900">${toFaDigits(rec.score20)}</td>
+              <td class="p-3 text-center text-slate-600 whitespace-nowrap" dir="ltr">${formatSeconds(rec.elapsedSec)}</td>
+              <td class="p-3 text-center">${tabBadge}</td>
+              <td class="p-3 text-center text-xs text-slate-600">${escapeHtml(rec.finishMode)}</td>
+              <td class="p-3 text-center">
+                <button data-idx="${index}" class="btn-view-detail px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">
+                  مشاهده
+                </button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          tbody.querySelectorAll('.btn-view-detail').forEach((btn) => {
+            btn.onclick = () => openStudentDetailModal(state.localResults[parseInt(btn.dataset.idx, 10)]);
+          });
+        }
+
+        renderAnalytics();
+        renderTeacherAnswerKey();
+      }
+
+      function renderAnalytics() {
+        const container = document.getElementById('analytics-bars-container');
+        container.innerHTML = '';
+        const total = state.localResults.length;
+
+        QUESTION_BANK.forEach((q) => {
+          let correctCount = 0;
+          state.localResults.forEach((rec) => {
+            if (rec.answerMap && rec.answerMap[q.id] === q.correctIdx) correctCount++;
+          });
+          const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+          const barColor = pct >= 70 ? 'bg-teal-600' : pct >= 40 ? 'bg-amber-500' : 'bg-rose-500';
+          const cleanPrompt = q.prompt.replace(/<[^>]+>/g, '');
+
+          container.innerHTML += `
+            <div class="space-y-1.5">
+              <div class="flex justify-between gap-2 text-xs sm:text-sm">
+                <span class="font-semibold text-slate-700 truncate">سؤال ${toFaDigits(q.id)}: ${cleanPrompt}</span>
+                <span class="font-bold text-navy-900 shrink-0">${toFaDigits(pct)}٪ (${toFaDigits(correctCount)} از ${toFaDigits(total)})</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>`;
+        });
+      }
+
+      function renderTeacherAnswerKey() {
+        const container = document.getElementById('teacher-key-container');
+        container.innerHTML = '';
+        QUESTION_BANK.forEach((q) => {
+          const correctOpt = q.options.find((o) => o.idx === q.correctIdx);
+          container.innerHTML += `
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5 text-xs sm:text-sm">
+              <div class="font-bold text-navy-900">سؤال ${toFaDigits(q.id)} (گزینه صحیح اصلی: ${toFaDigits(q.correctIdx + 1)}): ${q.prompt}</div>
+              <div class="text-teal-800 font-semibold">پاسخ: ${formatOptionForReview(correctOpt)}</div>
+            </div>`;
+        });
+      }
+
+      function openStudentDetailModal(rec) {
+        document.getElementById('detail-modal-title').textContent = `پاسخ‌برگ ${rec.studentName}`;
+        document.getElementById('detail-modal-subtitle').textContent =
+          `${rec.studentCode} | نمره: ${toFaDigits(rec.score20)} از ۲۰ | درصد کنکوری: ${toFaDigits(rec.percentNeg)}٪ | خروج از صفحه: ${toFaDigits(rec.tabSwitchCount)}`;
+
+        const content = document.getElementById('detail-modal-content');
+        content.innerHTML = '';
+
+        QUESTION_BANK.forEach((q) => {
+          const chosenIdx = rec.answerMap ? rec.answerMap[q.id] : null;
+          const isBlank = chosenIdx === null || chosenIdx === undefined;
+          const isCorrect = !isBlank && chosenIdx === q.correctIdx;
+          const chosenOpt = isBlank ? null : q.options.find((o) => o.idx === chosenIdx);
+          const correctOpt = q.options.find((o) => o.idx === q.correctIdx);
+
+          const badge = isBlank
+            ? '<span class="px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">نزده</span>'
+            : isCorrect
+              ? '<span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">درست</span>'
+              : '<span class="px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">غلط</span>';
+
+          content.innerHTML += `
+            <div class="p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <strong class="text-navy-900">سؤال ${toFaDigits(q.id)}</strong>
+                ${badge}
+              </div>
+              <div class="text-xs text-slate-700">پاسخ دانش‌آموز: ${formatOptionForReview(chosenOpt)}</div>
+              ${!isCorrect ? `<div class="text-xs text-teal-800 font-semibold">کلید صحیح: ${formatOptionForReview(correctOpt)}</div>` : ''}
+            </div>`;
+        });
+
+        document.getElementById('detail-modal').classList.remove('hidden');
+      }
+
+      /* ارسال رکورد تستی به گوگل شیت از پنل دبیر */
+      async function sendTestRecordToSheet() {
+        const statusBox = document.getElementById('webhook-test-status');
+        statusBox.classList.remove('hidden');
+        statusBox.className = 'rounded-2xl border border-sky-200 bg-sky-50 text-sky-900 p-4 text-sm font-semibold';
+        statusBox.textContent = 'در حال ارسال رکورد تستی به جدول Google Sheet...';
+
+        const testPayload = {
+          "نام و نام خانوادگی": "رکورد تستی (بررسی اتصال دبیر)",
+          "کلاس / کد دانش‌آموزی": "تست اتصال",
+          "تعداد درست": 15,
+          "تعداد غلط": 0,
+          "تعداد نزده": 0,
+          "درصد خام": "100%",
+          "درصد با نمره منفی": "100%",
+          "نمره از ۲۰": 20,
+          "مدت زمان پاسخ‌دهی": "0 دقیقه و 10 ثانیه",
+          "تعداد خروج از صفحه": 0,
+          "نحوه پایان آزمون": "تست اتصال پنل دبیر",
+          "جزئیات پاسخ‌ها": "س1:درست | س2:درست | س3:درست | س4:درست | س5:درست | س6:درست | س7:درست | س8:درست | س9:درست | س10:درست | س11:درست | س12:درست | س13:درست | س14:درست | س15:درست"
+        };
+
+        try {
+          await postToGoogleSheet(testPayload);
+          statusBox.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900 p-4 text-sm font-bold';
+          statusBox.textContent = 'رکورد تستی با موفقیت ارسال شد! لطفاً فایل Google Sheet خود را بررسی کنید و از درج ردیف جدید مطمئن شوید.';
+        } catch (err) {
+          statusBox.className = 'rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 p-4 text-sm font-bold';
+          statusBox.textContent = 'ارسال رکورد تستی با خطا مواجه شد. لطفاً اتصال اینترنت و لینک وب‌هوک را بررسی کنید.';
+        }
+      }
+
+      /* خروجی اکسل CSV با BOM فارسی */
+      function exportToCSV() {
+        if (state.localResults.length === 0) {
+          showModal('خروجی اکسل', 'هنوز هیچ نتیجه‌ای روی این دستگاه برای دانلود ثبت نشده است.');
+          return;
+        }
+
+        const headers = [
+          'نام و نام خانوادگی',
+          'کلاس / کد دانش‌آموزی',
+          'تعداد درست',
+          'تعداد غلط',
+          'تعداد نزده',
+          'درصد خام',
+          'درصد با نمره منفی',
+          'نمره از ۲۰',
+          'مدت زمان پاسخ‌دهی',
+          'تعداد خروج از صفحه',
+          'نحوه پایان آزمون',
+          'جزئیات پاسخ‌ها',
+          'زمان ثبت'
+        ];
+
+        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = state.localResults.map((r) => [
+          csvEscape(r.studentName),
+          csvEscape(r.studentCode),
+          r.correct,
+          r.wrong,
+          r.blank,
+          csvEscape(`${r.percentRaw}%`),
+          csvEscape(`${r.percentNeg}%`),
+          r.score20,
+          csvEscape(r.durationText),
+          r.tabSwitchCount,
+          csvEscape(r.finishMode),
+          csvEscape(r.detailsString),
+          csvEscape(r.submittedAtFormatted)
+        ]);
+
+        const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows.map((r) => r.join(','))].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'نتایج_آزمون_تقطیع_ساده.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================================
+         ۹. اتصال رویدادهای رابط کاربری
+         ========================================================================= */
+      document.getElementById('student-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const lockData = safeGetJSON(STORAGE_KEYS.LOCK, null);
+        if (lockData && lockData.locked) {
+          updateLockUI(true);
+          return;
+        }
+        const name = document.getElementById('student-name').value.trim();
+        const code = document.getElementById('student-code').value.trim();
+        if (!name || !code) return;
+        startNewExam(name, code);
+      });
+
+      document.getElementById('btn-view-previous-result').onclick = () => {
+        const lockData = safeGetJSON(STORAGE_KEYS.LOCK, null);
+        if (lockData && lockData.record) {
+          renderStudentResult(lockData.record);
+          state.lastSubmittedPayload = lockData.record.sheetPayload;
+          setSyncUI('success');
+          switchView('view-result');
+        }
+      };
+
+      document.getElementById('btn-prev-q').onclick = () => {
+        if (state.session && state.session.currentIndex > 0) {
+          state.session.currentIndex--;
+          saveSession();
+          renderQuestionNav();
+          renderCurrentQuestion();
+        }
+      };
+
+      document.getElementById('btn-next-q').onclick = () => {
+        if (state.session && state.session.currentIndex < state.session.questionOrder.length - 1) {
+          state.session.currentIndex++;
+          saveSession();
+          renderQuestionNav();
+          renderCurrentQuestion();
+        }
+      };
+
+      document.getElementById('btn-clear-answer').onclick = () => {
+        if (!state.session) return;
+        const qId = state.session.questionOrder[state.session.currentIndex];
+        delete state.session.answers[qId];
+        saveSession();
+        renderQuestionNav();
+        renderCurrentQuestion();
+      };
+
+      document.getElementById('btn-finish-exam').onclick = () => {
+        if (!state.session) return;
+        const answeredCount = Object.keys(state.session.answers).length;
+        const blankCount = QUESTION_BANK.length - answeredCount;
+        showModal(
+          'تأیید ثبت نهایی آزمون',
+          `<p>شما به <strong>${toFaDigits(answeredCount)} سؤال</strong> پاسخ داده‌اید و <strong>${toFaDigits(blankCount)} سؤال</strong> نزده باقی مانده است.</p>
+           <p class="mt-2">آیا از ثبت نهایی و ارسال نتیجه برای دبیر مطمئن هستید؟</p>`,
+          [
+            { text: 'بازگشت و مرور', primary: false },
+            { text: 'بله، ثبت نهایی شود', primary: true, onClick: () => submitExam('ثبت دستی') }
+          ]
+        );
+      };
+
+      document.getElementById('btn-retry-sync').onclick = () => {
+        if (state.lastSubmittedPayload) {
+          dispatchStudentPayload(state.lastSubmittedPayload);
+        }
+      };
+
+      /* ورود به پنل دبیر */
+      function attemptTeacherLogin() {
+        const pass = document.getElementById('teacher-pass-input').value;
+        if (pass === state.settings.teacherPassword) {
+          document.getElementById('teacher-login-modal').classList.add('hidden');
+          document.getElementById('webhook-test-status').classList.add('hidden');
+          switchView('view-teacher');
+          renderTeacherDashboard();
+        } else {
+          document.getElementById('teacher-pass-error').classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('btn-open-teacher-login').onclick = () => {
+        document.getElementById('teacher-pass-input').value = '';
+        document.getElementById('teacher-pass-error').classList.add('hidden');
+        document.getElementById('teacher-login-modal').classList.remove('hidden');
+        document.getElementById('teacher-pass-input').focus();
+      };
+
+      document.getElementById('btn-cancel-teacher-login').onclick = () => {
+        document.getElementById('teacher-login-modal').classList.add('hidden');
+      };
+
+      document.getElementById('btn-confirm-teacher-login').onclick = attemptTeacherLogin;
+      document.getElementById('teacher-pass-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') attemptTeacherLogin();
+      });
+
+      document.getElementById('btn-exit-teacher').onclick = () => {
+        switchView('view-login');
+      };
+
+      document.getElementById('btn-close-detail-modal').onclick = () => {
+        document.getElementById('detail-modal').classList.add('hidden');
+      };
+
+      document.getElementById('btn-export-csv').onclick = exportToCSV;
+      document.getElementById('btn-test-webhook-top').onclick = sendTestRecordToSheet;
+      document.getElementById('btn-test-webhook-settings').onclick = sendTestRecordToSheet;
+
+      /* جابه‌جایی تب‌های پنل دبیر */
+      document.querySelectorAll('.teacher-tab-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.teacher-tab-btn').forEach((b) => {
+            b.className = 'teacher-tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 shrink-0';
+          });
+          btn.className = 'teacher-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-navy-900 text-white shrink-0';
+
+          ['results', 'analytics', 'key', 'settings'].forEach((t) => {
+            document.getElementById(`teacher-tab-${t}`).classList.toggle('hidden', t !== target);
+          });
+        };
+      });
+
+      /* ذخیره تنظیمات پنل دبیر */
+      document.getElementById('teacher-settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.settings = {
+          durationMinutes: Math.max(1, parseInt(document.getElementById('setting-duration').value, 10) || 20),
+          teacherPassword: document.getElementById('setting-password').value.trim() || '1234',
+          webhookUrl: document.getElementById('setting-webhook').value.trim() || DEFAULT_WEBHOOK_URL,
+          showKeyToStudent: document.getElementById('setting-show-key').checked
+        };
+        safeSetJSON(STORAGE_KEYS.SETTINGS, state.settings);
+        applySettingsToUI();
+        showModal('ذخیره تنظیمات', 'تنظیمات جدید آزمون با موفقیت ذخیره شد.');
+      });
+
+      /* باز کردن قفل شرکت مجدد در دستگاه */
+      document.getElementById('btn-reset-device-lock').onclick = () => {
+        safeRemove(STORAGE_KEYS.LOCK);
+        safeRemove(STORAGE_KEYS.SESSION);
+        updateLockUI(false);
+        showModal('باز شدن قفل دستگاه', 'محدودیت شرکت مجدد روی این مرورگر برداشته شد. اکنون می‌توانید مجدداً آزمون را آزمایش کنید.');
+      };
+
+      /* پاکسازی نتایج محلی */
+      document.getElementById('btn-clear-all-results').onclick = () => {
+        showModal(
+          'پاکسازی نتایج محلی',
+          'آیا مطمئن هستید که می‌خواهید تمامی نتایج ذخیره‌شده روی این دستگاه پاک شوند؟ (اطلاعات ثبت‌شده در Google Sheet شما دست‌نخورده باقی می‌ماند.)',
+          [
+            { text: 'انصراف', primary: false },
+            {
+              text: 'بله، پاک شوند',
+              primary: true,
+              onClick: () => {
+                state.localResults = [];
+                safeSetJSON(STORAGE_KEYS.RESULTS, []);
+                renderTeacherDashboard();
+                showModal('انجام شد', 'نتایج محلی این دستگاه با موفقیت پاک شدند.');
+              }
+            }
+          ]
+        );
+      };
+
+      // اجرای اولیه برنامه
+      loadInitialState();
+    })();
+  </script>
+</body>
+</html>
